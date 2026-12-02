@@ -212,7 +212,7 @@ class App
                 $modal = new \BrokenLinkDetector\Modal(
                     $wpService,
                     $config,
-                    new \ComponentLibrary\Init(
+                    static fn() => new \ComponentLibrary\Init(
                         [$config->getTemplateDirectory()],
                     ),
                 );
