@@ -12,10 +12,16 @@ use WpService\WpService;
 
 class Modal implements Hookable
 {
+    private ?Init $componentLibrary = null;
+
+    /**
+     * @param \Closure(): Init $componentLibraryFactory Creates the component library
+     *                                                 on first render only.
+     */
     public function __construct(
         private WpService $wpService,
         private Config $config,
-        private \ComponentLibrary\Init $componentLibrary,
+        private \Closure $componentLibraryFactory,
     ) {}
 
     public function addHooks(): void
@@ -40,7 +46,7 @@ class Modal implements Hookable
             'close' => $this->wpService->__('Close', 'broken-link-detector'),
         ];
 
-        $blade = $this->componentLibrary->getEngine();
+        $blade = $this->getComponentLibrary()->getEngine();
 
         try {
             echo $blade->makeView('modal', $data, [], [])->render();
@@ -49,5 +55,13 @@ class Modal implements Hookable
             $blade->errorHandler($e)->print();
         }
         return false;
+    }
+
+    /**
+     * Get the component library, creating it on first use.
+     */
+    private function getComponentLibrary(): Init
+    {
+        return $this->componentLibrary ??= ($this->componentLibraryFactory)();
     }
 }
