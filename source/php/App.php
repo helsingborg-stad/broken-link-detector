@@ -207,17 +207,21 @@ class App
             );
             $contextDetectionAsset->addHooks();
 
-            // Add modal, if enabled
-            if (class_exists('\ComponentLibrary\Init')) {
-                $modal = new \BrokenLinkDetector\Modal(
+            // Municipio can provide Component Library from the theme.
+            $wpService->addAction('after_setup_theme', static function () use ($wpService, $config): void {
+                if (!class_exists(Init::class)) {
+                    return;
+                }
+
+                $modal = new Modal(
                     $wpService,
                     $config,
-                    static fn() => new \ComponentLibrary\Init(
+                    static fn() => new Init(
                         [$config->getTemplateDirectory()],
                     ),
                 );
                 $modal->addHooks();
-            }
+            });
         }
     }
 }
