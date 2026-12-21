@@ -2,21 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ComponentLibrary {
-    // component-library is an optional dependency; provide a minimal stand-in so it can be mocked.
-    if (!class_exists(Init::class)) {
-        class Init
-        {
-            public function getEngine()
-            {
-                throw new \LogicException('Stub only.');
-            }
-        }
-    }
-}
-
 namespace BrokenLinkDetector {
     use BrokenLinkDetector\Config\Config;
+    use ComponentLibrary\Init;
     use PHPUnit\Framework\TestCase;
     use WpService\Implementations\FakeWpService;
 
@@ -69,7 +57,10 @@ namespace BrokenLinkDetector {
                 }
             };
 
-            $componentLibrary = $this->createMock(\ComponentLibrary\Init::class);
+            if (!class_exists(Init::class)) {
+                require dirname(__DIR__, 2) . '/tests/fixtures/ComponentLibraryInit.php';
+            }
+            $componentLibrary = $this->createMock(Init::class);
             $componentLibrary->method('getEngine')->willReturn($blade);
 
             $factoryCalls = 0;
